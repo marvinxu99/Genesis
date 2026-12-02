@@ -1,14 +1,62 @@
+
+# Environment and credentials
 .env
+.env.*
+!.env.example
+
+# Python virtual environment
 .venv/
+
+# Python generated files
 __pycache__/
 *.py[cod]
+*.egg-info/
+
+# Testing, linting and cache
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .cache/
 .coverage
 htmlcov/
-data/*.db
-data/*.db-*
+
+# Local databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Private AI data
 data/import-review/
+data/documents/
+data/conversations/
+data/memory/
+data/embeddings/
+data/vectorstore/
+
+# AI model weights and checkpoints
+models/
+checkpoints/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Logs
+logs/
+*.log
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Build and distribution
 dist/
 build/
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
