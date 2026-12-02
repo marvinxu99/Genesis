@@ -42,10 +42,18 @@ while True:
     try:
         response = client.chat(
             model=MODEL,
-            messages=messages
+            messages=messages,
+            think=False,
+            keep_alive="30m",
+            options = {
+                "num_ctx": 8192
+            }
         )
 
         answer = response.message.content
+
+        word_count = len(answer.split())
+        print("content length:", word_count)
 
     except Exception as error:
         messages.pop()
