@@ -220,3 +220,126 @@ class ContextManager:
             )
 
         return usage
+
+    @staticmethod
+    def validate_message_structure(
+        messages: list[dict[str, str]]
+    ) -> None:
+
+        if len(messages) < 2:
+
+            raise ValueError(
+                "Expected a system prompt and user message."
+            )
+
+        if messages[0].get("role") != "system":
+
+            raise ValueError(
+                "First message must be a system message."
+            )
+
+        if messages[-1].get("role") != "user":
+
+            raise ValueError(
+                "Last message must be a user message."
+            )
+
+        history = messages[1:-1]
+
+        if len(history) % 2 != 0:
+
+            raise ValueError(
+                "Conversation history contains "
+                "an incomplete turn."
+            )
+
+        for index in range(0, len(history), 2):
+
+            if (
+                history[index].get("role") != "user"
+                or history[index + 1].get("role") != "assistant"
+            ):
+
+                raise ValueError(
+                    "Conversation history must contain "
+                    "complete user/assistant pairs."
+                )
+
+        for message in messages:
+
+            if not isinstance(message.get("content"), str):
+
+                raise ValueError(
+                    "Message content must be a string."
+                )
+    
+
+    def select_messages(
+        self,
+        messages: list[dict[str, str]]
+    ) -> ContextSelection:
+
+        self.validate_message_structure(messages)
+
+        original_usage = self.inspect(messages)
+
+        # Fast path: no optimization required.
+        if original_usage.fits_budget:
+
+            return ContextSelection(
+                messages=[
+                    message.copy()
+                    for message in messages
+                ],
+                original_usage=original_usage,
+                selected_usage=original_usage
+            )
+
+        # Protect the system prompt and current request.
+        system_message = messages[0].copy()
+
+        current_user_message = messages[-1].copy()
+
+        history = messages[1:-1]
+
+        selected = [
+            system_message,
+            current_user_message
+        ]
+
+        # Check whether mandatory messages fit.
+        selected_usage = self.validate(selected)
+
+        # Add complete turns from newest to oldest.
+        for index in range(
+            len(history) - 2,
+            -1,
+            -2
+        ):
+
+            turn = [
+                history[index].copy(),
+                history[index + 1].copy()
+            ]
+
+            candidate = (
+                selected[:1]
+                + turn
+                + selected[1:]
+            )
+
+            candidate_usage = self.inspect(candidate)
+
+            if not candidate_usage.fits_budget:
+
+                break
+
+            selected = candidate
+
+            selected_usage = candidate_usage
+
+        return ContextSelection(
+            messages=selected,
+            original_usage=original_usage,
+            selected_usage=selected_usage
+        )
