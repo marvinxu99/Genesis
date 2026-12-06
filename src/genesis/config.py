@@ -45,6 +45,8 @@ class Settings:
 
     context_window: int = 8192
 
+    context_safety_margin: int = 128
+
     temperature: float = 0.7
 
     top_p: float = 0.9
@@ -76,6 +78,17 @@ class Settings:
                 "Maximum output tokens must be positive "
                 "and smaller than the context window."
             )
+        
+        if self.context_safety_margin < 0:
+            raise ValueError(
+                "Context safety margin cannot be negative."
+            )
+
+        if (self.max_output_tokens + self.context_safety_margin) >= self.context_window:
+            raise ValueError(
+                "Output reservation and safety margin must "
+                "leave sufficient capacity for input."
+            )
 
 
 def load_settings() -> Settings:
@@ -95,6 +108,9 @@ def load_settings() -> Settings:
         ),
         context_window=int(
             os.getenv("CONTEXT_WINDOW", "8192")
+        ),
+        context_safety_margin=int(
+            os.getenv("CONTEXT_SAFETY_MARGIN", "128")
         ),
         temperature=float(
             os.getenv("TEMPERATURE", "0.7")
