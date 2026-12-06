@@ -111,6 +111,56 @@ class ContextUsage:
         return max(0, -self.remaining_tokens)
 
 
+@dataclass(frozen=True)
+class ContextSelection:
+
+    messages: list[dict[str, str]]
+
+    original_usage: ContextUsage
+
+    selected_usage: ContextUsage
+
+    @property
+    def dropped_messages(self) -> int:
+
+        return (
+            self.original_usage.message_count
+            - self.selected_usage.message_count
+        )
+
+    @property
+    def dropped_turns(self) -> int:
+
+        return self.dropped_messages // 2
+
+    @property
+    def saved_tokens(self) -> int:
+
+        return (
+            self.original_usage.input_tokens
+            - self.selected_usage.input_tokens
+        )
+
+    @property
+    def was_trimmed(self) -> bool:
+
+        return self.dropped_messages > 0
+
+    @property
+    def retention_rate(self) -> float:
+
+        original = self.original_usage.input_tokens
+
+        if original == 0:
+            return 100.0
+
+        return (
+            self.selected_usage.input_tokens
+            / original
+            * 100
+        )
+
+
 class ContextManager:
 
     def __init__(
