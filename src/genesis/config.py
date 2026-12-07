@@ -47,6 +47,10 @@ class Settings:
 
     context_safety_margin: int = 128
 
+    summary_max_tokens: int = 512
+    
+    summary_temperature: float = 0.0
+
     temperature: float = 0.7
 
     top_p: float = 0.9
@@ -66,6 +70,16 @@ class Settings:
 
         if self.context_window <= 0:
             raise ValueError("Context window must be positive.")
+        
+        if self.summary_max_tokens <= 0:
+            raise ValueError(
+                "Summary token limit must be positive."
+            )
+
+        if not 0 <= self.summary_temperature <= 2:
+            raise ValueError(
+                "Summary temperature must be between 0 and 2."
+            )
 
         if not 0 <= self.temperature <= 2:
             raise ValueError("Temperature must be between 0 and 2.")
@@ -108,6 +122,12 @@ def load_settings() -> Settings:
         ),
         context_window=int(
             os.getenv("CONTEXT_WINDOW", "8192")
+        ),
+        summary_max_tokens=int(
+            os.getenv("SUMMARY_MAX_TOKENS", "512")
+        ),
+        summary_temperature=float(
+            os.getenv("SUMMARY_TEMPERATURE", "0.0")
         ),
         context_safety_margin=int(
             os.getenv("CONTEXT_SAFETY_MARGIN", "128")
